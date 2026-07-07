@@ -31,6 +31,9 @@ func (h *Handler) upload(c *gin.Context) {
 		c.Error(mw.NewBadRequest(err.Error()))
 		return
 	}
+	if records == nil {
+		records = []*Record{}
+	}
 	c.JSON(http.StatusCreated, gin.H{"saved": len(records), "records": records})
 }
 

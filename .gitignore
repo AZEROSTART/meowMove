@@ -1,0 +1,19 @@
+# Build output
+bin/
+
+# Logs
+logs/
+
+# Test reports
+test-reports/
+
+# Local test config (may contain credentials)
+config/app.test.yaml
+
+# Go test cache / coverage
+*.test
+*.out
+coverage.html
+
+# OS
+.DS_Store

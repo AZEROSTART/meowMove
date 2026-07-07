@@ -18,7 +18,7 @@ type TokenPair struct {
 
 // LoginRequest covers both phone-OTP and social-token flows.
 type LoginRequest struct {
-	Provider    string `json:"provider" binding:"required"` // apple | google | phone
+	Provider    string `json:"provider" binding:"required,oneof=phone apple google"` // apple | google | phone
 	ProviderUID string `json:"provider_uid"`                 // social subject or phone number
 	OTPCode     string `json:"otp_code"`                    // for phone flow (mock in MVP)
 	DisplayName string `json:"display_name"`

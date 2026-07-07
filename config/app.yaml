@@ -22,3 +22,7 @@ redis:
   password: ""
   db: 0
   enabled: false  # Redis 为可选，MVP 先关闭
+
+log:
+  dir: "logs"       # 日志目录（相对于工作目录，或绝对路径）
+  level: "debug"    # debug | info | warn | error

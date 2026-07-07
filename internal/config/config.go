@@ -11,6 +11,12 @@ type Config struct {
 	Database DatabaseConfig
 	JWT      JWTConfig
 	Redis    RedisConfig
+	Log      LogConfig
+}
+
+type LogConfig struct {
+	Dir   string `mapstructure:"dir"`
+	Level string `mapstructure:"level"`
 }
 
 type ServerConfig struct {

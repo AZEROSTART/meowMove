@@ -1,7 +1,6 @@
 package reward
 
 import (
-	"encoding/json"
 	"time"
 )
 
@@ -10,7 +9,7 @@ type RewardRule struct {
 	ActivityType string          `json:"activity_type"`
 	Source       *string         `json:"source"`
 	Rate         float64         `json:"rate"`
-	Bonus        json.RawMessage `json:"bonus"`
+	Bonus        []byte          `json:"bonus"` // nullable JSONB column; nil when DB value is NULL
 	Active       bool            `json:"active"`
 }
 

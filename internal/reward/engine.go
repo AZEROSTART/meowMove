@@ -5,13 +5,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
-	"math"
 	"sync"
 	"time"
 
 	"github.com/meowmove/backend/internal/activity"
 	"github.com/meowmove/backend/pkg/event"
+	"github.com/meowmove/backend/pkg/logger"
+	"go.uber.org/zap"
 )
 
 const CurrencyFishTreat = "fish_treat"
@@ -37,7 +37,10 @@ func (e *Engine) onActivity(ev event.Event) {
 	}
 	ctx := context.Background()
 	if err := e.processRecord(ctx, payload.Record); err != nil {
-		log.Printf("reward engine error for record %s: %v", payload.Record.ID, err)
+		logger.L().Error("reward engine error",
+			zap.String("record_id", payload.Record.ID),
+			zap.Error(err),
+		)
 	}
 }
 
@@ -60,7 +63,7 @@ func (e *Engine) processRecord(ctx context.Context, rec *activity.Record) error 
 			continue
 		}
 
-		earned := int(math.Floor(rec.Value * rule.Rate))
+		earned := computeEarned(rec.Value, rule.Rate)
 		if earned <= 0 {
 			continue
 		}
@@ -79,7 +82,10 @@ func (e *Engine) processRecord(ctx context.Context, rec *activity.Record) error 
 
 		// Check daily goal bonus
 		if err := e.checkDailyGoalBonus(ctx, rec, rule, walletID); err != nil {
-			log.Printf("daily goal bonus error: %v", err)
+			logger.L().Warn("daily goal bonus error",
+				zap.String("record_id", rec.ID),
+				zap.Error(err),
+			)
 		}
 	}
 	return nil
@@ -104,8 +110,7 @@ func (e *Engine) checkDailyGoalBonus(ctx context.Context, rec *activity.Record, 
 		return err
 	}
 	prevTotal := totalToday - rec.Value
-	goal := float64(*bonus.DailyGoalSteps)
-	if prevTotal < goal && totalToday >= goal {
+	if crossedGoal(prevTotal, rec.Value, float64(*bonus.DailyGoalSteps)) {
 		// crossed the goal threshold with this record — issue bonus
 		refID := rec.ID
 		_, err := e.repo.InsertTransaction(ctx, Transaction{
